@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -153,14 +153,11 @@ export class DashboardComponent implements OnInit {
       description: 'The new "Data Science" is waiting for you. Start your new skill of "Machine Learning".',
       time: '2 days ago',
       isPromotional: true
-    },
-    {
-      id: 4,
-      title: 'New Course Added',
-      description: 'Just launched "Complete Web Design Course". Enroll Now!',
-      time: '3 days ago'
     }
   ];
+
+  // Notification dropdown state
+  showNotificationDropdown = false;
 
   // Modal state
   modalState = {
@@ -290,7 +287,7 @@ export class DashboardComponent implements OnInit {
   }
 
   // Hide suggestions when clicking outside
-  onDocumentClick(): void {
+  onSearchDocumentClick(): void {
     this.showSearchSuggestions = false;
   }
 
@@ -431,6 +428,39 @@ export class DashboardComponent implements OnInit {
   navigateToMyProfile(): void {
     if (this.currentUser) {
       this.router.navigate(['/author', this.currentUser.id]);
+    }
+  }
+
+  // Notification dropdown methods
+  toggleNotificationDropdown(): void {
+    this.showNotificationDropdown = !this.showNotificationDropdown;
+  }
+
+  closeNotificationDropdown(): void {
+    this.showNotificationDropdown = false;
+  }
+
+  onNotificationClick(notification: any): void {
+    // Handle notification click - you can add specific logic here
+    console.log('Notification clicked:', notification);
+    this.closeNotificationDropdown();
+  }
+
+  markNotificationAsRead(notificationId: number): void {
+    // Mark notification as read - you can add API call here
+    console.log('Marking notification as read:', notificationId);
+  }
+
+  getUnreadNotificationCount(): number {
+    // Return count of unread notifications - you can add logic here
+    return this.notifications.length;
+  }
+
+  @HostListener('document:click', ['$event'])
+  onNotificationDocumentClick(event: Event): void {
+    const target = event.target as HTMLElement;
+    if (!target.closest('.notification-container')) {
+      this.closeNotificationDropdown();
     }
   }
 }

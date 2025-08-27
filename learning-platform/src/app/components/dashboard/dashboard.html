@@ -48,7 +48,43 @@
     
     <div class="header-right">
       <div class="user-profile">
-        <div class="notification-icon">🔔</div>
+        <div class="notification-container">
+          <div class="notification-icon" (click)="toggleNotificationDropdown()">
+            🔔
+            <span class="notification-badge" *ngIf="getUnreadNotificationCount() > 0">
+              {{ getUnreadNotificationCount() }}
+            </span>
+          </div>
+          
+          <!-- Notification Dropdown -->
+          <div class="notification-dropdown" *ngIf="showNotificationDropdown">
+            <div class="notification-header">
+              <h3>Notifications</h3>
+              <button class="close-notifications" (click)="closeNotificationDropdown()">×</button>
+            </div>
+            <div class="notification-list">
+              <div 
+                class="notification-item" 
+                *ngFor="let notification of notifications"
+                (click)="onNotificationClick(notification)"
+              >
+                <div class="notification-content">
+                  <h4 class="notification-title">{{ notification.title }}</h4>
+                  <p class="notification-description">{{ notification.description }}</p>
+                  <span class="notification-time">{{ notification.time }}</span>
+                </div>
+                <div class="notification-actions">
+                  <button 
+                    class="mark-read-btn" 
+                    (click)="markNotificationAsRead(notification.id); $event.stopPropagation()"
+                  >
+                    ✓
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
         <button class="my-profile-btn" (click)="navigateToMyProfile()">My Profile</button>
         <div class="user-avatar" (click)="navigateToMyProfile()">
           <img [src]="currentUser?.avatarUrl" [alt]="currentUser?.fullName" />
@@ -68,7 +104,6 @@
       <div class="hero-content">
         <div class="hero-text">
           <h1>LOREM IPSUM DOLOR</h1>
-          <p>Sit amet consectetur</p>
         </div>
       </div>
     </section>
@@ -217,24 +252,7 @@
           </div>
         </section>
 
-        <!-- Notifications -->
-        <section class="section">
-          <div class="section-header">
-            <h2>Notifications</h2>
-          </div>
-          <div class="notifications-list">
-            <div class="notification-item" *ngFor="let notification of notifications.slice(0, 4)">
-              <div class="notification-icon">
-                <div class="notification-dot" [class.promotional]="notification.isPromotional"></div>
-              </div>
-              <div class="notification-content">
-                <h4>{{ notification.title }}</h4>
-                <p>{{ notification.description }}</p>
-                <span class="notification-time">{{ notification.time }}</span>
-              </div>
-            </div>
-          </div>
-        </section>
+
       </div>
     </div>
   </main>
