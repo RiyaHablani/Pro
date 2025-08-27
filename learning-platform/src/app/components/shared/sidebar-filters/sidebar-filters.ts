@@ -34,28 +34,28 @@ export class SidebarFiltersComponent {
   
   filterGroups: FilterGroup[] = [
     {
-      title: 'Courses',
-      key: 'courseType',
+      title: 'Duration',
+      key: 'duration',
       multiSelect: false,
       options: [
-        { id: 'all', label: 'All Courses', count: 1234, selected: true },
-        { id: 'enrolled', label: 'Enrolled Courses', count: 23 },
-        { id: 'completed', label: 'Completed', count: 12 },
-        { id: 'in-progress', label: 'In Progress', count: 8 },
-        { id: 'certificates', label: 'Certificates', count: 15 },
-        { id: 'bookmarks', label: 'Bookmarks', count: 45 }
+        { id: 'all', label: 'All', count: 160, selected: true },
+        { id: 'less-than-week', label: '<1 week', count: 10 },
+        { id: '1-4-weeks', label: '1-4 weeks', count: 20 },
+        { id: '1-3-months', label: '1-3 Months', count: 30 },
+        { id: '3-6-months', label: '3-6 Months', count: 50 },
+        { id: '6-12-months', label: '6-12 Months', count: 50 }
       ]
     },
     {
       title: 'Rating',
       key: 'rating',
-      multiSelect: true,
+      multiSelect: false,
       options: [
-        { id: '5', label: '★★★★★ 5.0', count: 234 },
-        { id: '4', label: '★★★★☆ 4.0 & up', count: 567 },
-        { id: '3', label: '★★★☆☆ 3.0 & up', count: 890 },
-        { id: '2', label: '★★☆☆☆ 2.0 & up', count: 123 },
-        { id: '1', label: '★☆☆☆☆ 1.0 & up', count: 45 }
+        { id: 'all', label: 'All', count: 120, selected: true },
+        { id: '4.5', label: '★★★★☆ 4.5 & up', count: 20 },
+        { id: '4', label: '★★★★☆ 4 & up', count: 30 },
+        { id: '3.5', label: '★★★☆☆ 3.5 & up', count: 20 },
+        { id: '3', label: '★★★☆☆ 3 & up', count: 50 }
       ]
     },
     {
@@ -63,46 +63,32 @@ export class SidebarFiltersComponent {
       key: 'publishedDate',
       multiSelect: false,
       options: [
-        { id: 'anytime', label: 'Any time', count: 1234, selected: true },
-        { id: 'last-week', label: 'Last week', count: 56 },
-        { id: 'last-month', label: 'Last month', count: 234 },
-        { id: 'last-year', label: 'Last year', count: 567 }
-      ]
-    },
-    {
-      title: 'Categories',
-      key: 'categories',
-      multiSelect: true,
-      options: [
-        { id: 'data-science', label: 'Data Science', count: 345 },
-        { id: 'programming', label: 'Programming', count: 456 },
-        { id: 'machine-learning', label: 'Machine Learning', count: 234 },
-        { id: 'web-development', label: 'Web Development', count: 567 },
-        { id: 'mobile-dev', label: 'Mobile Development', count: 123 },
-        { id: 'cloud-computing', label: 'Cloud Computing', count: 234 },
-        { id: 'cybersecurity', label: 'Cybersecurity', count: 178 },
-        { id: 'ui-ux', label: 'UI/UX Design', count: 234 }
+        { id: 'all', label: 'All', count: 110, selected: true },
+        { id: 'this-week', label: 'This week', count: 10 },
+        { id: 'this-month', label: 'This Month', count: 20 },
+        { id: 'last-6-months', label: 'Last 6 Months', count: 30 },
+        { id: 'this-year', label: 'This year', count: 50 }
       ]
     },
     {
       title: 'Course Level',
       key: 'level',
-      multiSelect: true,
+      multiSelect: false,
       options: [
-        { id: 'beginner', label: 'Beginner', count: 456 },
-        { id: 'intermediate', label: 'Intermediate', count: 345 },
-        { id: 'advanced', label: 'Advanced', count: 234 },
-        { id: 'expert', label: 'Expert', count: 123 }
+        { id: 'all', label: 'All', count: 100, selected: true },
+        { id: 'beginner', label: 'Beginner', count: 40 },
+        { id: 'intermediate', label: 'Intermediate', count: 30 },
+        { id: 'advanced', label: 'Advanced', count: 20 },
+        { id: 'expert', label: 'Expert', count: 10 }
       ]
     }
   ];
 
   currentFilters: FilterState = {
-    courseType: 'all',
-    publishedDate: 'anytime',
-    rating: [],
-    categories: [],
-    level: []
+    duration: 'all',
+    rating: 'all',
+    publishedDate: 'all',
+    level: 'all'
   };
 
   onFilterChange(groupKey: string, optionId: string, isMultiSelect: boolean): void {
@@ -140,19 +126,16 @@ export class SidebarFiltersComponent {
 
   clearFilters(): void {
     this.currentFilters = {
-      courseType: 'all',
-      publishedDate: 'anytime',
-      rating: [],
-      categories: [],
-      level: []
+      duration: 'all',
+      rating: 'all',
+      publishedDate: 'all',
+      level: 'all'
     };
 
     // Reset selected states
     this.filterGroups.forEach(group => {
       group.options.forEach(option => {
-        if (group.key === 'courseType' && option.id === 'all') {
-          option.selected = true;
-        } else if (group.key === 'publishedDate' && option.id === 'anytime') {
+        if (option.id === 'all') {
           option.selected = true;
         } else {
           option.selected = false;
@@ -167,9 +150,7 @@ export class SidebarFiltersComponent {
     let count = 0;
     Object.keys(this.currentFilters).forEach(key => {
       const value = this.currentFilters[key];
-      if (Array.isArray(value)) {
-        count += value.length;
-      } else if (value !== 'all' && value !== 'anytime') {
+      if (value !== 'all') {
         count += 1;
       }
     });

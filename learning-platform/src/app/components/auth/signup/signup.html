@@ -1,22 +1,9 @@
 <div class="auth-container">
-  <!-- Left Side - Illustration (same as login) -->
+  <!-- Left Side - SVG Background -->
   <div class="auth-left">
-    <div class="brand-text">Build, Schedule!</div>
-    <div class="illustration-container">
-      <!-- Simplified illustration elements -->
-      <div class="computer">
-        <div class="screen">
-          <div class="video-player">
-            <div class="play-button">▶</div>
-            <div class="progress-bar"></div>
-          </div>
-        </div>
-      </div>
-      <div class="person"></div>
-      <div class="objects">
-        <div class="books"></div>
-        <div class="coffee-cup"></div>
-      </div>
+    <div class="svg-container">
+      <img src="/assets/login-background.svg" alt="Signup Background" class="background-svg" />
+      <div class="brand-text">Build, Schedule!</div>
     </div>
   </div>
 
@@ -35,11 +22,15 @@
             type="text"
             name="username"
             [(ngModel)]="signupData.username"
+            (blur)="fieldTouched.username = true; validateUsername()"
+            (input)="clearFieldError('username')"
             required
             class="form-input"
+            [class.error]="fieldErrors.username"
             placeholder="Enter your username"
           />
           <label class="floating-label">User Name</label>
+          <div class="field-error" *ngIf="fieldErrors.username">{{ fieldErrors.username }}</div>
         </div>
 
         <div class="input-group">
@@ -47,23 +38,46 @@
             type="email"
             name="email"
             [(ngModel)]="signupData.email"
+            (blur)="fieldTouched.email = true; validateEmail()"
+            (input)="clearFieldError('email')"
             required
             class="form-input"
+            [class.error]="fieldErrors.email"
             placeholder="Enter your email"
           />
           <label class="floating-label">Email</label>
+          <div class="field-error" *ngIf="fieldErrors.email">{{ fieldErrors.email }}</div>
         </div>
 
         <div class="input-group">
           <input
-            type="password"
+            [type]="showPassword ? 'text' : 'password'"
             name="password"
             [(ngModel)]="signupData.password"
+            (blur)="fieldTouched.password = true; validatePassword()"
+            (input)="clearFieldError('password')"
             required
             class="form-input"
-            placeholder="••••••••••••"
+            [class.error]="fieldErrors.password"
+            placeholder="Enter Password"
           />
           <label class="floating-label">Password</label>
+          <button 
+            type="button" 
+            class="password-toggle"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+          >
+            <svg *ngIf="!showPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <svg *ngIf="showPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+              <line x1="1" y1="1" x2="23" y2="23"/>
+            </svg>
+          </button>
+          <div class="field-error" *ngIf="fieldErrors.password">{{ fieldErrors.password }}</div>
         </div>
 
         <div class="form-options">
@@ -72,11 +86,13 @@
               type="checkbox"
               name="agreeToTerms"
               [(ngModel)]="signupData.agreeToTerms"
+              (change)="fieldTouched.agreeToTerms = true; validateTerms()"
               required
             />
             <span class="checkmark"></span>
             I agree to the terms and conditions
           </label>
+          <div class="field-error" *ngIf="fieldErrors.agreeToTerms">{{ fieldErrors.agreeToTerms }}</div>
         </div>
 
         <div *ngIf="errorMessage" class="error-message">
@@ -86,7 +102,7 @@
         <button 
           type="submit" 
           class="submit-btn"
-          [disabled]="isLoading || !signupForm.valid"
+          [disabled]="isLoading || !isFormValid()"
         >
           <span *ngIf="isLoading">Creating Account...</span>
           <span *ngIf="!isLoading">Register</span>

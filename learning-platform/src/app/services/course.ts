@@ -44,7 +44,7 @@ export class CourseService {
           name: "Google",
           logoUrl: "https://i.imgur.com/your-google-logo.png"
         },
-        thumbnailUrl: "https://i.imgur.com/3q6CqYq.png",
+        thumbnailUrl: "/assets/course1.png",
         rating: 4.8,
         reviewsCount: 1250,
         studentsCount: 25000,
@@ -80,7 +80,7 @@ export class CourseService {
           name: "LinkedIn",
           logoUrl: "https://i.imgur.com/linkedin-logo.png"
         },
-        thumbnailUrl: "https://i.imgur.com/python-thumb.png",
+        thumbnailUrl: "/assets/course1.png",
         rating: 4.6,
         reviewsCount: 890,
         studentsCount: 15000,
@@ -116,7 +116,7 @@ export class CourseService {
           name: "Amazon",
           logoUrl: "https://i.imgur.com/aws-logo.png"
         },
-        thumbnailUrl: "https://i.imgur.com/aws-thumb.png",
+        thumbnailUrl: "/assets/course1.png",
         rating: 4.9,
         reviewsCount: 2100,
         studentsCount: 32000,
@@ -152,7 +152,7 @@ export class CourseService {
           name: "Apache",
           logoUrl: "https://i.imgur.com/kafka-logo.png"
         },
-        thumbnailUrl: "https://i.imgur.com/kafka-thumb.png",
+        thumbnailUrl: "/assets/course1.png",
         rating: 4.7,
         reviewsCount: 756,
         studentsCount: 8900,
@@ -253,8 +253,10 @@ export class CourseService {
 
   getLastViewedCourses(userId: number): Observable<Course[]> {
     const userEnrollments = this.enrollments.find(e => e.userId === userId);
-    if (!userEnrollments) {
-      return of([]);
+    
+    if (!userEnrollments || userEnrollments.enrollments.length === 0) {
+      // If user has no enrollments, return the first 4 courses as "last viewed"
+      return of(this.courses.slice(0, 4));
     }
 
     const enrolledCourses = userEnrollments.enrollments.map((enrollment: Enrollment) =>

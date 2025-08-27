@@ -18,47 +18,52 @@ export class AuthService {
   }
 
   login(email: string, password: string): Observable<boolean> {
-    // Simulate API call - in real app, this would be an HTTP request
+    // Simple mock authentication
     if (email === 'nathan.william@deloitte.com' && password === 'password') {
       const user: User = {
         id: 1,
-        username: 'nwilliam',
-        email: email,
-        password: password,
+        username: 'nathan.william',
+        email: 'nathan.william@deloitte.com',
+        password: 'password',
         fullName: 'Nathan William',
-        track: 'DC Software Engineer II',
-        avatarUrl: 'https://i.pravatar.cc/150?u=nwilliam',
-        joinDate: '2021-08-14T00:00:00.000Z',
-        role: 'Learner',
-        bio: 'Passionate learner and developer',
+        track: 'Software Engineer',
+        avatarUrl: 'https://i.pravatar.cc/150?u=nathan.william',
+        joinDate: new Date().toISOString(),
+        role: 'Admin',
+        bio: 'Administrator user',
         location: 'New York, USA'
       };
       
-      localStorage.setItem('currentUser', JSON.stringify(user));
-      this.currentUserSubject.next(user);
+      // Don't store password in current user session
+      const { password: _, ...userWithoutPassword } = user;
+      localStorage.setItem('currentUser', JSON.stringify(userWithoutPassword));
+      this.currentUserSubject.next(userWithoutPassword as User);
       return of(true);
     }
     return of(false);
   }
 
   signup(userData: Partial<User>): Observable<boolean> {
-    // Simulate API call for signup
+    // Simple mock signup
     const newUser: User = {
-      id: Math.floor(Math.random() * 1000),
-      username: userData.username || '',
-      email: userData.email || '',
-      password: userData.password || '',
-      fullName: userData.fullName || '',
+      id: Math.floor(Math.random() * 1000) + 1,
+      username: userData.username || 'user',
+      email: userData.email || 'user@example.com',
+      password: userData.password || 'password123',
+      fullName: userData.fullName || userData.username || 'New User',
       track: null,
-      avatarUrl: 'https://i.pravatar.cc/150?u=' + (userData.username || 'user'),
+      avatarUrl: `https://i.pravatar.cc/150?u=${userData.username || 'user'}`,
       joinDate: new Date().toISOString(),
       role: 'Learner',
       bio: null,
       location: null
     };
 
-    localStorage.setItem('currentUser', JSON.stringify(newUser));
-    this.currentUserSubject.next(newUser);
+    // Log in the new user
+    const { password: _, ...userWithoutPassword } = newUser;
+    localStorage.setItem('currentUser', JSON.stringify(userWithoutPassword));
+    this.currentUserSubject.next(userWithoutPassword as User);
+    
     return of(true);
   }
 
@@ -73,5 +78,15 @@ export class AuthService {
 
   getCurrentUser(): User | null {
     return this.currentUserSubject.value;
+  }
+
+  isUsernameTaken(username: string): boolean {
+    // Simple mock check - always return false for demo
+    return false;
+  }
+
+  isEmailTaken(email: string): boolean {
+    // Simple mock check - always return false for demo
+    return false;
   }
 }

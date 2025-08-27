@@ -10,16 +10,37 @@
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
-/* Left Side - Illustration */
+/* Left Side - SVG Background */
 .auth-left {
   flex: 1;
-  background: linear-gradient(135deg, #20B2AA 0%, #2E8B57 100%);
   position: relative;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 40px;
+  background: linear-gradient(135deg, #4C7D77 0%, #2E8B57 50%, #20B2AA 100%);
+}
+
+.svg-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.background-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  min-width: 100%;
+  min-height: 100%;
 }
 
 .brand-text {
@@ -32,6 +53,7 @@
   border-radius: 20px;
   font-weight: 600;
   font-size: 14px;
+  z-index: 2;
 }
 
 .illustration-container {
@@ -231,6 +253,30 @@
   margin-bottom: 24px;
 }
 
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #8E8E93;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: color 0.3s ease;
+  z-index: 10;
+}
+
+.password-toggle:hover {
+  color: #007AFF;
+}
+
+.password-toggle:focus {
+  outline: none;
+  color: #007AFF;
+}
+
 .form-input {
   width: 100%;
   padding: 16px 12px 12px 12px;
@@ -246,6 +292,18 @@
   outline: none;
   border-color: #007AFF;
   box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+}
+
+.form-input.error {
+  border-color: #FF3B30;
+  box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.1);
+}
+
+.field-error {
+  color: #FF3B30;
+  font-size: 12px;
+  margin-top: 4px;
+  margin-left: 12px;
 }
 
 .form-input::placeholder {

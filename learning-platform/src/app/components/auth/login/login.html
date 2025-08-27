@@ -1,46 +1,11 @@
 <div class="auth-container">
-  <!-- Left Side - Illustration -->
+  <!-- Left Side - SVG Background -->
   <div class="auth-left">
-    <div class="illustration-container">
+    <div class="svg-container">
+      <img src="/assets/login-background.svg" alt="Login Background" class="background-svg" />
+      <!-- Test div to see if the area is visible -->
+      <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: red; color: white; padding: 10px; z-index: 10;">SVG TEST</div>
       <div class="brand-text">Build, Schedule!</div>
-      
-      <!-- Main Illustration -->
-      <div class="main-illustration">
-        <!-- Computer/Monitor -->
-        <div class="computer">
-          <div class="screen">
-            <div class="video-player">
-              <div class="play-button">▶</div>
-              <div class="progress-bar"></div>
-            </div>
-          </div>
-          <div class="monitor-stand"></div>
-        </div>
-        
-        <!-- Person working -->
-        <div class="person">
-          <div class="person-body"></div>
-          <div class="person-head"></div>
-          <div class="laptop"></div>
-        </div>
-        
-        <!-- UI Elements -->
-        <div class="ui-elements">
-          <div class="chat-bubble"></div>
-          <div class="search-icon">🔍</div>
-          <div class="settings-icon">⚙</div>
-          <div class="presentation-icon">📊</div>
-          <div class="lightbulb">💡</div>
-        </div>
-        
-        <!-- Books and objects -->
-        <div class="objects">
-          <div class="books"></div>
-          <div class="coffee-cup"></div>
-          <div class="plant"></div>
-          <div class="chair"></div>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -68,14 +33,29 @@
 
         <div class="input-group">
           <input
-            type="password"
+            [type]="showPassword ? 'text' : 'password'"
             name="password"
             [(ngModel)]="loginData.password"
             required
             class="form-input"
-            placeholder="••••••••••••"
+            placeholder="Enter Password"
           />
           <label class="floating-label">Password</label>
+          <button 
+            type="button" 
+            class="password-toggle"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+          >
+            <svg *ngIf="!showPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <svg *ngIf="showPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.45 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+              <line x1="1" y1="1" x2="23" y2="23"/>
+            </svg>
+          </button>
         </div>
 
         <div class="form-options">
@@ -125,16 +105,41 @@
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
-/* Left Side - Illustration */
+/* Left Side - SVG Background */
 .auth-left {
   flex: 1;
-  background: linear-gradient(135deg, #20B2AA 0%, #2E8B57 100%);
   position: relative;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 40px;
+  /* Debug: Add background color to see the area */
+  background-color: #f0f0f0;
+}
+
+.svg-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.background-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  min-width: 100%;
+  min-height: 100%;
+  opacity: 1;
+  /* Debug: Add border to see if image is loading */
+  border: 2px solid red;
 }
 
 .brand-text {
@@ -147,257 +152,10 @@
   border-radius: 20px;
   font-weight: 600;
   font-size: 14px;
-}
-
-.illustration-container {
-  position: relative;
-  width: 100%;
-  max-width: 500px;
-  height: 400px;
-}
-
-/* Computer/Monitor */
-.computer {
-  position: absolute;
-  top: 50px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 3;
-}
-
-.screen {
-  width: 220px;
-  height: 140px;
-  background: #2C3E50;
-  border-radius: 8px;
-  border: 8px solid #34495E;
-  position: relative;
-  overflow: hidden;
-}
-
-.video-player {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(45deg, #3498DB, #2980B9);
-  position: relative;
-}
-
-.play-button {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: white;
-  font-size: 24px;
-  background: rgba(0,0,0,0.3);
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.progress-bar {
-  position: absolute;
-  bottom: 8px;
-  left: 8px;
-  right: 8px;
-  height: 4px;
-  background: rgba(255,255,255,0.3);
-  border-radius: 2px;
-}
-
-.progress-bar::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 60%;
-  height: 100%;
-  background: #E74C3C;
-  border-radius: 2px;
-}
-
-.monitor-stand {
-  width: 60px;
-  height: 20px;
-  background: #34495E;
-  margin: 0 auto;
-  border-radius: 0 0 8px 8px;
-}
-
-/* Person */
-.person {
-  position: absolute;
-  bottom: 80px;
-  left: 80px;
   z-index: 2;
 }
 
-.person-body {
-  width: 40px;
-  height: 60px;
-  background: #2C3E50;
-  border-radius: 20px 20px 8px 8px;
-}
 
-.person-head {
-  width: 25px;
-  height: 25px;
-  background: #F4D1AE;
-  border-radius: 50%;
-  margin: -5px auto 0;
-}
-
-.laptop {
-  width: 35px;
-  height: 20px;
-  background: #34495E;
-  border-radius: 4px;
-  margin-top: 10px;
-  position: relative;
-}
-
-.laptop::after {
-  content: '';
-  position: absolute;
-  top: -12px;
-  left: 2px;
-  width: 31px;
-  height: 15px;
-  background: #2C3E50;
-  border-radius: 2px 2px 0 0;
-}
-
-/* UI Elements */
-.ui-elements {
-  position: absolute;
-  inset: 0;
-}
-
-.chat-bubble {
-  position: absolute;
-  top: 80px;
-  right: 60px;
-  width: 60px;
-  height: 35px;
-  background: #3498DB;
-  border-radius: 15px;
-  z-index: 4;
-}
-
-.chat-bubble::after {
-  content: '';
-  position: absolute;
-  bottom: -8px;
-  left: 15px;
-  width: 0;
-  height: 0;
-  border-left: 8px solid transparent;
-  border-right: 8px solid transparent;
-  border-top: 8px solid #3498DB;
-}
-
-.search-icon, .settings-icon, .presentation-icon, .lightbulb {
-  position: absolute;
-  font-size: 20px;
-  z-index: 4;
-}
-
-.search-icon {
-  top: 40px;
-  right: 150px;
-}
-
-.settings-icon {
-  top: 60px;
-  left: 40px;
-  font-size: 24px;
-}
-
-.presentation-icon {
-  top: 40px;
-  right: 100px;
-}
-
-.lightbulb {
-  bottom: 120px;
-  right: 80px;
-}
-
-/* Objects */
-.objects {
-  position: absolute;
-  inset: 0;
-}
-
-.books {
-  position: absolute;
-  bottom: 60px;
-  left: 40px;
-  width: 30px;
-  height: 40px;
-  background: linear-gradient(45deg, #E74C3C, #C0392B);
-  border-radius: 4px;
-  z-index: 1;
-}
-
-.books::after {
-  content: '';
-  position: absolute;
-  left: 5px;
-  top: -5px;
-  width: 25px;
-  height: 35px;
-  background: #F39C12;
-  border-radius: 4px;
-}
-
-.coffee-cup {
-  position: absolute;
-  bottom: 100px;
-  right: 120px;
-  width: 20px;
-  height: 25px;
-  background: #8B4513;
-  border-radius: 0 0 10px 10px;
-  z-index: 1;
-}
-
-.coffee-cup::after {
-  content: '';
-  position: absolute;
-  top: 5px;
-  left: -8px;
-  width: 12px;
-  height: 8px;
-  border: 2px solid #8B4513;
-  border-left: none;
-  border-radius: 0 8px 8px 0;
-}
-
-.plant {
-  position: absolute;
-  bottom: 40px;
-  right: 40px;
-  width: 25px;
-  height: 35px;
-  background: #27AE60;
-  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  z-index: 1;
-}
-
-.chair {
-  position: absolute;
-  bottom: 40px;
-  right: 180px;
-  width: 35px;
-  height: 45px;
-  background: #F39C12;
-  border-radius: 8px 8px 0 0;
-  z-index: 1;
-}
 
 /* Right Side - Form */
 .auth-right {
@@ -449,6 +207,30 @@
 .input-group {
   position: relative;
   margin-bottom: 24px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #8E8E93;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: color 0.3s ease;
+  z-index: 10;
+}
+
+.password-toggle:hover {
+  color: #007AFF;
+}
+
+.password-toggle:focus {
+  outline: none;
+  color: #007AFF;
 }
 
 .form-input {
@@ -610,8 +392,8 @@
     padding: 20px;
   }
   
-  .illustration-container {
-    transform: scale(0.7);
+  .background-svg {
+    object-fit: cover;
   }
   
   .welcome-title {

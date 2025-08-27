@@ -20,6 +20,7 @@ export class LoginComponent {
   
   isLoading = false;
   errorMessage = '';
+  showPassword = false;
 
   constructor(
     private authService: AuthService,
@@ -49,5 +50,9 @@ export class LoginComponent {
 
   goToSignup(): void {
     this.router.navigate(['/signup']);
+  }
+
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
   }
 }

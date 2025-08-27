@@ -47,6 +47,57 @@ export class DashboardComponent implements OnInit {
     'Cloud Computing',
     'UI/UX Design'
   ];
+
+  // Filter state for sidebar
+  filterState: FilterState = {
+    duration: 'all',
+    rating: 'all',
+    publishedDate: 'all',
+    level: 'all'
+  };
+
+  // Get filtered search suggestions based on query
+  get filteredSearchSuggestions(): string[] {
+    if (!this.searchQuery.trim()) {
+      return [];
+    }
+    const filtered = this.searchSuggestions.filter(suggestion =>
+      suggestion.toLowerCase().includes(this.searchQuery.toLowerCase())
+    );
+    return filtered;
+  }
+
+  // Get last viewed courses with exactly 4 items
+  get lastViewedCoursesForDisplay(): Course[] {
+    if (this.lastViewedCourses.length === 0) {
+      return [];
+    }
+    
+    const courses = [...this.lastViewedCourses];
+    
+    // If we have less than 4 courses, duplicate the first one to make 4
+    while (courses.length < 4) {
+      if (courses.length > 0) {
+        courses.push({...courses[0]});
+      }
+    }
+    
+    return courses.slice(0, 4);
+  }
+
+  // Check if sidebar should be visible
+  get shouldShowSidebar(): boolean {
+    const shouldShow = this.searchQuery.trim().length > 0 && this.filteredCourses.length > 0;
+    console.log('Sidebar check:', {
+      searchQuery: this.searchQuery,
+      searchQueryLength: this.searchQuery.trim().length,
+      filteredCoursesLength: this.filteredCourses.length,
+      shouldShow: shouldShow
+    });
+    return shouldShow;
+  }
+
+
   blogs: Blog[] = [
     {
       id: 1,
@@ -193,6 +244,10 @@ export class DashboardComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    // Initialize search state
+    this.clearSearch();
+    this.filteredCourses = []; // Ensure filtered courses start empty
+    
     this.authService.currentUser$.subscribe((user: User | null) => {
       this.currentUser = user;
       if (user) {
@@ -225,7 +280,7 @@ export class DashboardComponent implements OnInit {
     // Load all courses for filtering
     this.courseService.getAllCourses().subscribe((courses: Course[]) => {
       this.allCourses = courses;
-      this.filteredCourses = courses;
+      // Don't set filteredCourses here - only set when user searches
     });
   }
 
@@ -247,38 +302,41 @@ export class DashboardComponent implements OnInit {
   }
 
   // Search functionality methods
+  clearSearch(): void {
+    this.searchQuery = '';
+    this.showSearchSuggestions = false;
+  }
+
   onSearchInput(): void {
-    this.showSearchSuggestions = this.searchQuery.length > 0;
-    if (this.searchQuery.length > 0) {
-      // Filter suggestions based on search query
-      this.searchSuggestions = [
-        'Data Analytics',
-        'Machine Learning',
-        'Python Programming',
-        'Web Development',
-        'Digital Marketing',
-        'Cybersecurity',
-        'Cloud Computing',
-        'UI/UX Design'
-      ].filter(suggestion => 
-        suggestion.toLowerCase().includes(this.searchQuery.toLowerCase())
-      );
+    // Only show suggestions if there's input and filtered results
+    if (this.searchQuery.trim().length === 0) {
+      this.showSearchSuggestions = false;
+    } else {
+      this.showSearchSuggestions = this.filteredSearchSuggestions.length > 0;
     }
   }
 
   performSearch(): void {
     if (this.searchQuery.trim()) {
-      console.log('Searching for:', this.searchQuery);
+      console.log('=== PERFORMING SEARCH ===');
+      console.log('Search query:', this.searchQuery);
+      console.log('All courses available:', this.allCourses.length);
+      console.log('All courses:', this.allCourses);
+      
       this.showSearchSuggestions = false;
       
-      // Here you would typically filter the courses or navigate to search results
-      this.courseService.searchCourses(this.searchQuery).subscribe((courses: Course[]) => {
-        console.log('Search results:', courses);
-        // You could update the displayed courses or show search results section
-        this.lastViewedCourses = courses.slice(0, 4);
-      });
+      // Apply search and filters
+      this.applyFilters();
+      
+      console.log('After search - filtered courses:', this.filteredCourses);
+      console.log('Filtered courses count:', this.filteredCourses.length);
+    } else {
+      // Clear filtered courses if search is empty
+      this.filteredCourses = [];
     }
   }
+
+
 
   selectSuggestion(suggestion: string): void {
     this.searchQuery = suggestion;
@@ -346,6 +404,17 @@ export class DashboardComponent implements OnInit {
     this.router.navigate(['/blog', blog.id]);
   }
 
+  onCourseClick(course: Course): void {
+    // Navigate to course detail page
+    this.router.navigate(['/course', course.id]);
+  }
+
+  onFilterChange(newFilterState: FilterState): void {
+    this.currentFilters = newFilterState;
+    // Apply filters to the current filtered courses
+    this.applyFilters();
+  }
+
   onBlogSelected(blog: Blog): void {
     this.closeBlogModal();
     this.onBlogClick(blog);
@@ -358,49 +427,59 @@ export class DashboardComponent implements OnInit {
   }
 
   private applyFilters(): void {
-    let filtered = [...this.allCourses];
+    console.log('=== APPLYING FILTERS ===');
+    console.log('Search query:', this.searchQuery);
+    console.log('All courses length:', this.allCourses.length);
+    
+    // Start with search results if there's a search query, otherwise use all courses
+    let filtered = this.searchQuery.trim() ? 
+      this.allCourses.filter(course =>
+        course.title.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+        course.subtitle.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+        course.skills.some(skill => skill.toLowerCase().includes(this.searchQuery.toLowerCase()))
+      ) : [...this.allCourses];
+    
+    console.log('After initial search filter:', filtered.length);
+    console.log('Filtered courses:', filtered);
 
     // Apply rating filter
-    if (this.currentFilters['rating'] && (this.currentFilters['rating'] as string[]).length > 0) {
-      const ratings = this.currentFilters['rating'] as string[];
-      filtered = filtered.filter(course => {
-        return ratings.some(rating => {
-          const minRating = parseFloat(rating);
-          return course.rating >= minRating;
-        });
-      });
-    }
-
-    // Apply category filter
-    if (this.currentFilters['categories'] && (this.currentFilters['categories'] as string[]).length > 0) {
-      const categories = this.currentFilters['categories'] as string[];
-      filtered = filtered.filter(course => {
-        return categories.some(category => {
-          return course.skills.some(skill => 
-            skill.toLowerCase().includes(category.replace('-', ' '))
-          );
-        });
-      });
+    if (this.currentFilters['rating'] && this.currentFilters['rating'] !== 'all') {
+      const minRating = parseFloat(this.currentFilters['rating'] as string);
+      filtered = filtered.filter(course => course.rating >= minRating);
     }
 
     // Apply level filter
-    if (this.currentFilters['level'] && (this.currentFilters['level'] as string[]).length > 0) {
-      const levels = this.currentFilters['level'] as string[];
+    if (this.currentFilters['level'] && this.currentFilters['level'] !== 'all') {
+      const level = this.currentFilters['level'] as string;
+      filtered = filtered.filter(course => 
+        course.difficulty.toLowerCase() === level.toLowerCase()
+      );
+    }
+
+    // Apply duration filter
+    if (this.currentFilters['duration'] && this.currentFilters['duration'] !== 'all') {
+      const duration = this.currentFilters['duration'] as string;
       filtered = filtered.filter(course => {
-        return levels.some(level => 
-          course.difficulty.toLowerCase().includes(level.toLowerCase())
-        );
+        const courseDuration = course.duration.toLowerCase();
+        switch (duration) {
+          case 'less-than-week':
+            return courseDuration.includes('week') && !courseDuration.includes('month');
+          case '1-4-weeks':
+            return courseDuration.includes('week') && !courseDuration.includes('month');
+          case '1-3-months':
+            return courseDuration.includes('month') && !courseDuration.includes('6') && !courseDuration.includes('12');
+          case '3-6-months':
+            return courseDuration.includes('month') && (courseDuration.includes('3') || courseDuration.includes('4') || courseDuration.includes('5') || courseDuration.includes('6'));
+          case '6-12-months':
+            return courseDuration.includes('month') && (courseDuration.includes('6') || courseDuration.includes('8') || courseDuration.includes('10') || courseDuration.includes('12'));
+          default:
+            return true;
+        }
       });
     }
 
-    // Apply course type filter
-    if (this.currentFilters['courseType'] && this.currentFilters['courseType'] !== 'all') {
-      // This would need to be implemented based on user enrollment data
-      console.log('Course type filter:', this.currentFilters['courseType']);
-    }
-
     // Apply published date filter
-    if (this.currentFilters['publishedDate'] && this.currentFilters['publishedDate'] !== 'anytime') {
+    if (this.currentFilters['publishedDate'] && this.currentFilters['publishedDate'] !== 'all') {
       const now = new Date();
       const filterDate = this.currentFilters['publishedDate'] as string;
       
@@ -410,11 +489,13 @@ export class DashboardComponent implements OnInit {
         const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
         
         switch (filterDate) {
-          case 'last-week':
+          case 'this-week':
             return diffDays <= 7;
-          case 'last-month':
+          case 'this-month':
             return diffDays <= 30;
-          case 'last-year':
+          case 'last-6-months':
+            return diffDays <= 180;
+          case 'this-year':
             return diffDays <= 365;
           default:
             return true;
@@ -423,6 +504,8 @@ export class DashboardComponent implements OnInit {
     }
 
     this.filteredCourses = filtered;
+    console.log('Final filtered courses set:', this.filteredCourses);
+    console.log('Final filtered courses length:', this.filteredCourses.length);
   }
 
   navigateToMyProfile(): void {

@@ -30,10 +30,10 @@
         </div>
         
         <!-- Search Suggestions Dropdown -->
-        <div class="search-suggestions" *ngIf="showSearchSuggestions && searchSuggestions.length > 0">
+        <div class="search-suggestions" *ngIf="searchQuery.trim().length > 0 && showSearchSuggestions && filteredSearchSuggestions.length > 0">
           <div 
             class="search-suggestion-item" 
-            *ngFor="let suggestion of searchSuggestions"
+            *ngFor="let suggestion of filteredSearchSuggestions"
             (click)="selectSuggestion(suggestion)"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -112,50 +112,54 @@
     <section class="stats-section">
       <div class="stats-grid">
         <div class="stat-card">
-          <div class="stat-number">{{ userStats.totalCourses }}</div>
           <div class="stat-label">My Goals</div>
+          <div class="stat-number">3</div>
+          <a href="#" class="view-all" (click)="onViewAll('goals'); $event.preventDefault()">View All</a>
         </div>
         <div class="stat-card">
-          <div class="stat-number">{{ userStats.completedCourses }}</div>
           <div class="stat-label">Enrolled Courses</div>
+          <div class="stat-number">8</div>
+          <a href="#" class="view-all" (click)="onViewAll('courses'); $event.preventDefault()">View All</a>
         </div>
         <div class="stat-card">
-          <div class="stat-number">{{ userStats.certificates }}</div>
           <div class="stat-label">Certificates Earned</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-number">{{ userStats.totalHours }}</div>
-          <div class="stat-label">My notes</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-number">{{ userStats.inProgressCourses }}</div>
-          <div class="stat-label">Downloads</div>
+          <div class="stat-number">2</div>
+          <a href="#" class="view-all" (click)="onViewAll('certificates'); $event.preventDefault()">View All</a>
         </div>
       </div>
     </section>
 
     <!-- Content Grid -->
     <div class="content-grid">
-      <!-- Left Sidebar - Filters -->
-      <div class="left-sidebar">
+      <!-- Sidebar Filters - Only show when there are search results -->
+      <div class="sidebar-column" *ngIf="shouldShowSidebar">
+        <div style="background: red; color: white; padding: 10px; margin-bottom: 10px;">SIDEBAR IS VISIBLE!</div>
         <app-sidebar-filters
-          (filtersChanged)="onFiltersChanged($event)"
+          (filtersChanged)="onFilterChange($event)"
         ></app-sidebar-filters>
       </div>
-
+      
       <!-- Main Content Column -->
-      <div class="main-content-column">
+      <div class="main-content-column" [class.with-sidebar]="shouldShowSidebar">
         <!-- Last Viewed Courses -->
         <section class="section">
           <div class="section-header">
             <h2>Last Viewed Courses</h2>
             <a href="#" class="view-all" (click)="openViewAllModal('lastViewed'); $event.preventDefault()">View All</a>
           </div>
-          <div class="courses-grid">
-            <app-course-card 
-              *ngFor="let course of lastViewedCourses" 
-              [course]="course"
-            ></app-course-card>
+          <div class="blogs-grid">
+            <div class="blog-card" *ngFor="let course of lastViewedCoursesForDisplay" (click)="onCourseClick(course)">
+              <div class="blog-image">
+                <img [src]="course.thumbnailUrl" [alt]="course.title" />
+              </div>
+              <div class="blog-info">
+                <h3>{{ course.title }}</h3>
+                <div class="blog-meta">
+                  <span class="blog-author">{{ course.provider?.name || 'Course Provider' }}</span>
+                  <span class="blog-time">{{ course.duration }}</span>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -165,11 +169,19 @@
             <h2>Newly Launched</h2>
             <a href="#" class="view-all" (click)="openViewAllModal('newlyLaunched'); $event.preventDefault()">View All</a>
           </div>
-          <div class="courses-grid">
-            <app-course-card 
-              *ngFor="let course of newlyLaunchedCourses" 
-              [course]="course"
-            ></app-course-card>
+          <div class="blogs-grid">
+            <div class="blog-card" *ngFor="let blog of blogs.slice(0, 4)" (click)="onBlogClick(blog)">
+              <div class="blog-image">
+                <img [src]="blog.imageUrl" [alt]="blog.title" />
+              </div>
+              <div class="blog-info">
+                <h3>{{ blog.title }}</h3>
+                <div class="blog-meta">
+                  <span class="blog-author">{{ blog.author }}</span>
+                  <span class="blog-time">{{ blog.readTime }}</span>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -180,7 +192,7 @@
             <a href="#" class="view-all" (click)="openViewAllModal('blogs'); $event.preventDefault()">View All</a>
           </div>
           <div class="blogs-grid">
-            <div class="blog-card" *ngFor="let blog of blogs" (click)="onBlogClick(blog)">
+            <div class="blog-card" *ngFor="let blog of blogs.slice(0, 4)" (click)="onBlogClick(blog)">
               <div class="blog-image">
                 <img [src]="blog.imageUrl" [alt]="blog.title" />
               </div>
@@ -208,51 +220,6 @@
             ></app-course-card>
           </div>
         </section>
-      </div>
-
-      <!-- Right Column -->
-      <div class="right-column">
-        <!-- Last Viewed Courses (Mobile) -->
-        <section class="section mobile-section">
-          <div class="section-header">
-            <h2>Last Viewed Courses</h2>
-          </div>
-          <div class="mobile-course-list">
-            <div class="mobile-course-card" *ngFor="let course of lastViewedCourses.slice(0, 3)">
-              <div class="mobile-course-image">
-                <img [src]="course.thumbnailUrl" [alt]="course.title" />
-              </div>
-              <div class="mobile-course-info">
-                <h4>{{ course.title }}</h4>
-                <div class="mobile-course-meta">
-                  <span class="rating">★ {{ course.rating }}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Newly Launched (Mobile) -->
-        <section class="section mobile-section">
-          <div class="section-header">
-            <h2>Newly Launched</h2>
-          </div>
-          <div class="mobile-course-list">
-            <div class="mobile-course-card" *ngFor="let course of newlyLaunchedCourses.slice(0, 2)">
-              <div class="mobile-course-image">
-                <img [src]="course.thumbnailUrl" [alt]="course.title" />
-              </div>
-              <div class="mobile-course-info">
-                <h4>{{ course.title }}</h4>
-                <div class="mobile-course-meta">
-                  <span class="rating">★ {{ course.rating }}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-
       </div>
     </div>
   </main>
